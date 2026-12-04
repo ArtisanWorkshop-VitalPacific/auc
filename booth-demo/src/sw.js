@@ -20,4 +20,8 @@ registerRoute(({ url }) => url.pathname.endsWith(".mp4"), async ({ request }) =>
 precacheAndRoute(self.__WB_MANIFEST);
 cleanupOutdatedCaches();
 
-registerRoute(new NavigationRoute(createHandlerBoundToURL("index.html")));
+// Only real navigations fall back to the app shell. A crawler fetching
+// /og-image.png (or any static file) must get that file, never index.html.
+registerRoute(new NavigationRoute(createHandlerBoundToURL("index.html"), {
+  denylist: [/^\/og-image\.png$/, /\.(?:png|jpe?g|svg|webp|gif|mp4|ico|webmanifest|js|css|woff2?)$/i],
+}));
